@@ -21,8 +21,8 @@
         <!-- RNF-23 coverage thresholds (line coverage) -->
         <jacoco.min.global>0.80</jacoco.min.global>
         <jacoco.min.layer>0.90</jacoco.min.layer>
-        <!-- service and policy are still empty. Set to false once they have code (see CLAUDE.md). -->
-        <jacoco.skip.layer.check>true</jacoco.skip.layer.check>
+        <!-- Layer rule (90 % in service, policy, model) is active since service has code (see CLAUDE.md). -->
+        <jacoco.skip.layer.check>false</jacoco.skip.layer.check>
         <springdoc.version>3.2.1</springdoc.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>

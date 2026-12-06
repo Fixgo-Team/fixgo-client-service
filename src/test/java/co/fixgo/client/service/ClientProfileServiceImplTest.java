@@ -10,9 +10,13 @@ import static org.mockito.Mockito.when;
 
 import co.fixgo.client.dto.CreateClientRequest;
 import co.fixgo.client.exception.ConflictException;
+import co.fixgo.client.exception.ResourceNotFoundException;
 import co.fixgo.client.mapper.ClientProfileMapperImpl;
 import co.fixgo.client.model.ClientProfile;
 import co.fixgo.client.repository.ClientProfileRepository;
+import co.fixgo.client.repository.SavedAddressRepository;
+import co.fixgo.client.repository.VehicleRepository;
+import java.util.Optional;
 import co.fixgo.client.service.impl.ClientProfileServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,13 +30,15 @@ import org.springframework.dao.DataIntegrityViolationException;
 class ClientProfileServiceImplTest {
 
     @Mock ClientProfileRepository profiles;
+    @Mock SavedAddressRepository addresses;
+    @Mock VehicleRepository vehicles;
     @Mock AuditService audit;
 
     ClientProfileService service;
 
     @BeforeEach
     void setUp() {
-        service = new ClientProfileServiceImpl(profiles, new ClientProfileMapperImpl(), audit);
+        service = new ClientProfileServiceImpl(profiles, addresses, vehicles, new ClientProfileMapperImpl(), audit);
     }
 
     private static CreateClientRequest request() {
@@ -75,5 +81,63 @@ class ClientProfileServiceImplTest {
 
         verify(audit).failure(42L, "CLIENT_PROFILE_CREATE");
         verify(audit, never()).success(any(), any());
+    }
+
+    private ClientProfile storedProfile() {
+        ClientProfile profile = new ClientProfile(42L, "Ana Perez", "3001234567");
+        profile.setId(7L);
+        return profile;
+    }
+
+    @Test
+    void deletesAProfileWithoutDependentsAndAuditsIt() {
+        ClientProfile profile = storedProfile();
+        when(profiles.findByAccountId(42L)).thenReturn(Optional.of(profile));
+        when(addresses.existsByClientId(7L)).thenReturn(false);
+        when(vehicles.existsByClientId(7L)).thenReturn(false);
+
+        service.deleteByAccountId(42L);
+
+        verify(profiles).delete(profile);
+        verify(audit).success(42L, "CLIENT_PROFILE_DELETE");
+        verify(audit, never()).failure(any(), any());
+    }
+
+    @Test
+    void unknownAccountIsNotFoundAndNotAudited() {
+        when(profiles.findByAccountId(42L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.deleteByAccountId(42L))
+            .isInstanceOf(ResourceNotFoundException.class)
+            .extracting("code").isEqualTo("CLIENT_PROFILE_NOT_FOUND");
+
+        verify(profiles, never()).delete(any());
+        verify(audit, never()).success(any(), any());
+        verify(audit, never()).failure(any(), any());
+    }
+
+    @Test
+    void refusesToDeleteAProfileWithSavedAddresses() {
+        when(profiles.findByAccountId(42L)).thenReturn(Optional.of(storedProfile()));
+        when(addresses.existsByClientId(7L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.deleteByAccountId(42L))
+            .isInstanceOf(ConflictException.class)
+            .extracting("code").isEqualTo("CLIENT_PROFILE_HAS_DEPENDENTS");
+
+        verify(profiles, never()).delete(any());
+        verify(audit).failure(42L, "CLIENT_PROFILE_DELETE");
+    }
+
+    @Test
+    void refusesToDeleteAProfileWithSavedVehicles() {
+        when(profiles.findByAccountId(42L)).thenReturn(Optional.of(storedProfile()));
+        when(addresses.existsByClientId(7L)).thenReturn(false);
+        when(vehicles.existsByClientId(7L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.deleteByAccountId(42L)).isInstanceOf(ConflictException.class);
+
+        verify(profiles, never()).delete(any());
+        verify(audit).failure(42L, "CLIENT_PROFILE_DELETE");
     }
 }

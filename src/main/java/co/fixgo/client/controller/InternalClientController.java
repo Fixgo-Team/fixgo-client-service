@@ -12,6 +12,8 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -43,5 +45,20 @@ public class InternalClientController {
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public void create(@Valid @RequestBody CreateClientRequest request) {
         service.create(request);
+    }
+
+    @DeleteMapping("/{accountId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Removes a just-created profile (compensation of a failed registration)",
+        description = "Physical delete, allowed only while the profile has no saved addresses or vehicles (RN-08).")
+    @ApiResponse(responseCode = "204", description = "Profile removed")
+    @ApiResponse(responseCode = "401", description = "Missing or wrong internal key",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "404", description = "The account has no profile",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "409", description = "The profile has saved addresses or vehicles",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    public void delete(@PathVariable Long accountId) {
+        service.deleteByAccountId(accountId);
     }
 }
