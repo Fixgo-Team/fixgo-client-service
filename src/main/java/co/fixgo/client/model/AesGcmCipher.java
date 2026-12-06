@@ -23,10 +23,10 @@ public final class AesGcmCipher {
         try {
             raw = Base64.getDecoder().decode(base64Key == null ? "" : base64Key.trim());
         } catch (IllegalArgumentException e) {
-            throw new IllegalStateException("ENCRYPTION_KEY must be Base64", e);
+            throw new IllegalStateException("DATA_ENCRYPTION_KEY must be Base64", e);
         }
         if (raw.length != 32) {
-            throw new IllegalStateException("ENCRYPTION_KEY must decode to 32 bytes (AES-256)");
+            throw new IllegalStateException("DATA_ENCRYPTION_KEY must decode to 32 bytes (AES-256)");
         }
         this.key = new SecretKeySpec(raw, "AES");
     }

@@ -31,4 +31,4 @@ management:
 
 fixgo:
   encryption:
-    key: ${ENCRYPTION_KEY}
+    key: ${DATA_ENCRYPTION_KEY}
