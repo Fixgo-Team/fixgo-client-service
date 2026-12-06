@@ -32,6 +32,9 @@ management:
 fixgo:
   encryption:
     key: ${DATA_ENCRYPTION_KEY}
+  internal:
+    # Shared key for /internal/** calls between services (X-Internal-Key). Required: no default.
+    key: ${INTERNAL_API_KEY}
 
 # Swagger is OFF by default (production); set SWAGGER_ENABLED=true in development.
 springdoc:
