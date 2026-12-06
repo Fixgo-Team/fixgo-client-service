@@ -1,4 +1,5 @@
 # Development only. Credentials come from .env (not committed).
+# MySQL stays published on 3307 so tests can run from the host; the service reaches it as mysql:3306.
 # MySQL is published on host port 3307 so it does not clash with fixgo-access-service (3306).
 services:
   mysql:
@@ -19,6 +20,23 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+  client-service:
+    build: .
+    image: fixgo-client-service:local
+    container_name: fixgo-client-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8086
+      DB_URL: jdbc:mysql://mysql:3306/fixgo_client?useUnicode=true&characterEncoding=utf8&connectionTimeZone=UTC
+      DB_USERNAME: ${DB_USERNAME:?set DB_USERNAME in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?set DATA_ENCRYPTION_KEY in .env}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+    ports:
+      - "8086:8086"
 
 volumes:
   client-mysql-data:
