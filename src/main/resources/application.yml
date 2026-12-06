@@ -32,3 +32,12 @@ management:
 fixgo:
   encryption:
     key: ${DATA_ENCRYPTION_KEY}
+
+# Swagger is OFF by default (production); set SWAGGER_ENABLED=true in development.
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+    path: /swagger-ui.html
