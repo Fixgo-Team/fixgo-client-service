@@ -10,6 +10,7 @@ import co.fixgo.client.repository.SavedAddressRepository;
 import co.fixgo.client.repository.VehicleRepository;
 import co.fixgo.client.service.AuditService;
 import co.fixgo.client.service.ClientProfileService;
+import co.fixgo.client.service.CreationDelay;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,19 +31,23 @@ public class ClientProfileServiceImpl implements ClientProfileService {
     private final VehicleRepository vehicles;
     private final ClientProfileMapper mapper;
     private final AuditService audit;
+    private final CreationDelay creationDelay;
 
     public ClientProfileServiceImpl(ClientProfileRepository profiles, SavedAddressRepository addresses,
-                                    VehicleRepository vehicles, ClientProfileMapper mapper, AuditService audit) {
+                                    VehicleRepository vehicles, ClientProfileMapper mapper, AuditService audit,
+                                    CreationDelay creationDelay) {
         this.profiles = profiles;
         this.addresses = addresses;
         this.vehicles = vehicles;
         this.mapper = mapper;
         this.audit = audit;
+        this.creationDelay = creationDelay;
     }
 
     @Override
     @Transactional
     public void create(CreateClientRequest request) {
+        creationDelay.beforeCreate();
         Long accountId = request.accountId();
         if (profiles.existsByAccountId(accountId)) {
             audit.failure(accountId, ACTION_CREATE);

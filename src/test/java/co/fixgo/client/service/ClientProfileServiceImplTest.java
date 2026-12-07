@@ -38,7 +38,8 @@ class ClientProfileServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = new ClientProfileServiceImpl(profiles, addresses, vehicles, new ClientProfileMapperImpl(), audit);
+        service = new ClientProfileServiceImpl(profiles, addresses, vehicles, new ClientProfileMapperImpl(), audit,
+            new co.fixgo.client.service.impl.NoCreationDelay());
     }
 
     private static CreateClientRequest request() {
