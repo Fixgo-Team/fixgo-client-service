@@ -35,6 +35,11 @@ fixgo:
   internal:
     # Shared key for /internal/** calls between services (X-Internal-Key). Required: no default.
     key: ${INTERNAL_API_KEY}
+  firebase:
+    # Firebase project that issues the user tokens (RNF-15). Not a secret. Without it every user token is rejected.
+    project-id: ${FIREBASE_PROJECT_ID:}
+    # Google's public keys for Firebase ID tokens.
+    jwk-set-uri: ${FIREBASE_JWK_SET_URI:https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com}
 
 # Swagger is OFF by default (production); set SWAGGER_ENABLED=true in development.
 springdoc:

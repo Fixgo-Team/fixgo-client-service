@@ -7,4 +7,7 @@ Microservicio de clientes de FixGo: perfil, direcciones y datos del cliente
 3. Salud: `http://localhost:8086/actuator/health`. Con `SWAGGER_ENABLED=true`: `http://localhost:8086/swagger-ui.html`.
 4. `docker compose down -v` detiene todo y borra el volumen de datos.
 
+## Autenticación
+Los endpoints privados exigen `Authorization: Bearer <ID token de Firebase>` (IC-03, RNF-15). Se comprueban la firma (RS256), la vigencia, el emisor y la audiencia del proyecto indicado en `FIREBASE_PROJECT_ID`. Sin esa variable el servicio arranca, pero rechaza todos los tokens. Si no se pueden obtener las claves públicas, responde 503. El emulador de Firebase emite tokens sin firma, que se rechazan.
+
 Toda la configuración entra por variables de entorno (RNF-27); la imagen no contiene `.env` ni credenciales.
