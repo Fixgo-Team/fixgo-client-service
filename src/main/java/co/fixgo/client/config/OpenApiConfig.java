@@ -19,11 +19,12 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** OpenAPI 3 contract metadata (RNF-24). Private endpoints use a bearer token. */
+/** OpenAPI 3 contract metadata (RNF-24). Private endpoints use a bearer token; /internal/** uses the shared service key. */
 @Configuration
 public class OpenApiConfig {
 
     static final String BEARER = "bearerAuth";
+    public static final String INTERNAL_KEY = "internalKey";
 
     @Bean
     OpenAPI clientServiceOpenApi() {
@@ -32,8 +33,12 @@ public class OpenApiConfig {
                 .title("FixGo Client Service")
                 .description("Client profile, saved addresses and saved vehicles (client-service)")
                 .version("0.0.1"))
-            .components(new Components().addSecuritySchemes(BEARER,
-                new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
+            .components(new Components()
+                .addSecuritySchemes(BEARER,
+                    new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT"))
+                .addSecuritySchemes(INTERNAL_KEY,
+                    new SecurityScheme().type(SecurityScheme.Type.APIKEY).in(SecurityScheme.In.HEADER)
+                        .name(InternalKeyProperties.HEADER)))
             .addSecurityItem(new SecurityRequirement().addList(BEARER));
     }
 

@@ -11,6 +11,9 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
 
     Optional<Vehicle> findByIdAndClientId(Long id, Long clientId);
 
+    /** Counts inactive rows too: they still hold the client_id foreign key (RN-08). */
+    boolean existsByClientId(Long clientId);
+
     /** Expects an already normalized plate (see Vehicle.normalizePlate). */
     boolean existsByClientIdAndPlate(Long clientId, String plate);
 }
