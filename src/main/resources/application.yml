@@ -28,3 +28,7 @@ management:
     health:
       probes:
         enabled: true
+
+fixgo:
+  encryption:
+    key: ${DATA_ENCRYPTION_KEY}
